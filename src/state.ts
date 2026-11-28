@@ -1,5 +1,5 @@
 import { SyncState, STATE_VERSION, ExportedNote } from './types';
-import { nowMs, isoMsk } from './utils';
+import { nowMs, isoLocal } from './utils';
 
 export class StateManager {
 	private state: SyncState | null = null;
@@ -17,10 +17,10 @@ export class StateManager {
 		const state = {
 			version: STATE_VERSION,
 			baseline_ms: base,
-			baseline_msk: isoMsk(base),
+			baseline_msk: isoLocal(base),
 			existing: {},
 			exported: {},
-			last_run_msk: isoMsk(base)
+			last_run_msk: isoLocal(base)
 		};
 		this.state = state;
 		return state;
@@ -31,10 +31,10 @@ export class StateManager {
 		const state = {
 			version: STATE_VERSION,
 			baseline_ms: 0, // Process everything
-			baseline_msk: isoMsk(0),
+			baseline_msk: isoLocal(0),
 			existing: {},
 			exported: existingExported, // Keep existing to avoid duplicates
-			last_run_msk: isoMsk(nowMs())
+			last_run_msk: isoLocal(nowMs())
 		};
 		this.state = state;
 		return state;
@@ -42,7 +42,7 @@ export class StateManager {
 
 	updateLastRun(): void {
 		if (this.state) {
-			this.state.last_run_msk = isoMsk(nowMs());
+			this.state.last_run_msk = isoLocal(nowMs());
 		}
 	}
 

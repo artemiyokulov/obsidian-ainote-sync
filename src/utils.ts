@@ -5,7 +5,7 @@ export function nowMs(): number {
 	return Date.now();
 }
 
-export function isoMsk(ms: number | null | undefined): string {
+export function isoLocal(ms: number | null | undefined): string {
 	if (!ms) return '';
 	const date = new Date(ms);
 	// Use system local timezone offset
@@ -27,10 +27,10 @@ export function isoMsk(ms: number | null | undefined): string {
 
 export function sanitize(name: string | null | undefined, maxlen: number = 100): string {
 	let s = String(name || '');
-	s = s.replace(/[\x00-\x1f\x7f]/g, ' ');
+	s = s.replace(/[\x00-\x1f\x7f]/g, ' '); // eslint-disable-line no-control-regex
 	s = s.replace(/[\\/:]/g, '-');
 	s = s.replace(/[*?"<>|]/g, '');
-	s = s.replace(/[#^\[\]]/g, '');
+	s = s.replace(/[#^[\]]/g, '');
 	s = s.replace(/\s+/g, ' ').trim().replace(/^[.\- ]+|[.\- ]+$/g, '');
 	s = s.substring(0, maxlen).replace(/[.\- ]+$/, '');
 	return s || 'Без названия';

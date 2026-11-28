@@ -1,5 +1,5 @@
-import { Vault, TFile, Notice } from 'obsidian';
-import { AinoteApi, ApiError } from './api';
+import { Vault, TFile } from 'obsidian';
+import { AinoteApi } from './api';
 import { StateManager } from './state';
 import { 
 	AinoteSettings, 
@@ -11,7 +11,7 @@ import {
 } from './types';
 import { 
 	nowMs, 
-	isoMsk, 
+	isoLocal, 
 	sanitize, 
 	targetDirRel, 
 	uniquePath, 
@@ -181,7 +181,7 @@ export class SyncEngine {
 					ainote_title: it.name,
 					ainote_update: upd,
 					ainote_created: created,
-					exported_at_msk: isoMsk(nowMs()),
+					exported_at_msk: isoLocal(nowMs()),
 					file_mtime: mtime,
 					file_sha: newHash,
 					pending_content: bodyData.api_content_empty,
@@ -309,7 +309,7 @@ export class SyncEngine {
 
 			rec.ainote_update = upd;
 			rec.ainote_title = it.name;
-			rec.exported_at_msk = isoMsk(nowMs());
+			rec.exported_at_msk = isoLocal(nowMs());
 			rec.pending_content = bodyData.api_content_empty;
 			rec.ainote_created = created;
 			rec.render_version = RENDER_VERSION;

@@ -308,8 +308,8 @@ export function render(
 		'source: ainote',
 		`ainote_id: ${yq(item.id)}`,
 		`ainote_title: ${yq(item.name)}`,
-		`created: ${isoMsk(item.createTime)}`,
-		`updated: ${isoMsk(item.updateTime)}`,
+		`created: ${isoLocal(item.createTime)}`,
+		`updated: ${isoLocal(item.updateTime)}`,
 		`ainote_folder: ${yq(folder)}`,
 		`ainote_type: ${yq(contentType)}`,
 		'---',
@@ -328,7 +328,7 @@ function yq(v: any): string {
 	return JSON.stringify(v === null || v === undefined ? '' : String(v));
 }
 
-function isoMsk(ms: number | null | undefined): string {
+function isoLocal(ms: number | null | undefined): string {
 	if (!ms) return '';
 	const date = new Date(ms);
 	return date.toISOString().replace(/\.\d{3}Z$/, '+03:00');

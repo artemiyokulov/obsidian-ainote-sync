@@ -67,23 +67,34 @@ export default class AinoteSyncPlugin extends Plugin {
 	}
 
 	async loadSettings() {
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+		const data = await this.loadData() || {};
+		// Extract only settings fields, ignore syncState
+		const { syncState, ...settingsData } = data;
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, settingsData);
 	}
 
 	async saveSettings() {
-		await this.saveData(this.settings);
+		await this.persist();
 	}
 
 	async loadState() {
-		const state = await this.loadData();
-		if (state && state.syncState) {
-			this.stateManager.setState(state.syncState);
+		const data = await this.loadData();
+		if (data && data.syncState) {
+			this.stateManager.setState(data.syncState);
 		}
 	}
 
 	async saveState() {
-		const data = await this.loadData() || {};
-		data.syncState = this.stateManager.getState();
+		await this.persist();
+	}
+
+	private async persist() {
+		// Always write current settings + current state together
+		const data: any = { ...this.settings };
+		const state = this.stateManager.getState();
+		if (state) {
+			data.syncState = state;
+		}
 		await this.saveData(data);
 	}
 

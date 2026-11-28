@@ -7,7 +7,7 @@ jest.mock('obsidian', () => ({
 
 import { StateManager } from '../state';
 import { STATE_VERSION, ExportedNote } from '../types';
-import { nowMs, isoMsk } from '../utils';
+import { nowMs, isoLocal } from '../utils';
 
 describe('StateManager initialization', () => {
 	it('should set state when initialize() is called', () => {
@@ -106,7 +106,7 @@ describe('First run scenario', () => {
 			ainote_title: 'Test',
 			ainote_update: nowMs(),
 			ainote_created: nowMs(),
-			exported_at_msk: isoMsk(nowMs()),
+			exported_at_msk: isoLocal(nowMs()),
 			file_mtime: nowMs(),
 			file_sha: 'abc123',
 			pending_content: false,
@@ -164,10 +164,10 @@ describe('Full resync scenario', () => {
 			syncState: {
 				version: STATE_VERSION,
 				baseline_ms: 1000000000000,
-				baseline_msk: isoMsk(1000000000000),
+				baseline_msk: isoLocal(1000000000000),
 				existing: {},
 				exported: existingExported,
-				last_run_msk: isoMsk(1000000000000)
+				last_run_msk: isoLocal(1000000000000)
 			}
 		};
 		
@@ -223,7 +223,7 @@ describe('Persist defense in depth', () => {
 		const existingSyncState = {
 			version: STATE_VERSION,
 			baseline_ms: 1000000000000,
-			baseline_msk: isoMsk(1000000000000),
+			baseline_msk: isoLocal(1000000000000),
 			existing: { 'note1': 1000000000000 },
 			exported: {
 				'note1': {
@@ -231,7 +231,7 @@ describe('Persist defense in depth', () => {
 					ainote_title: 'Test',
 					ainote_update: 1000000000000,
 					ainote_created: 1000000000000,
-					exported_at_msk: isoMsk(1000000000000),
+					exported_at_msk: isoLocal(1000000000000),
 					file_mtime: 1000000000000,
 					file_sha: 'abc',
 					pending_content: false,
@@ -239,7 +239,7 @@ describe('Persist defense in depth', () => {
 					body_source: 'api'
 				}
 			},
-			last_run_msk: isoMsk(1000000000000)
+			last_run_msk: isoLocal(1000000000000)
 		};
 		
 		let storage: any = {

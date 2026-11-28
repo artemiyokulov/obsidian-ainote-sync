@@ -69,7 +69,7 @@ export default class AinoteSyncPlugin extends Plugin {
 	async loadSettings() {
 		const data = await this.loadData() || {};
 		// Extract only settings fields, ignore syncState
-		const { syncState, ...settingsData } = data;
+		const { syncState: _syncState, ...settingsData } = data;
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, settingsData);
 	}
 
@@ -241,6 +241,7 @@ export default class AinoteSyncPlugin extends Plugin {
 
 	private async confirmFullResync(): Promise<boolean> {
 		return new Promise((resolve) => {
+			// eslint-disable-next-line @typescript-eslint/no-var-requires
 			const modal = new (require('obsidian').Modal)(this.app);
 			modal.titleEl.setText('Подтвердите полную пересинхронизацию');
 			modal.contentEl.createEl('p', { 

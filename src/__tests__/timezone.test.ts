@@ -1,12 +1,12 @@
 // Mock obsidian module
 jest.mock('obsidian', () => ({}), { virtual: true });
 
-import { isoMsk } from '../utils';
+import { isoLocal } from '../utils';
 
-describe('isoMsk timezone handling', () => {
+describe('isoLocal timezone handling', () => {
 	it('should produce ISO timestamp with local timezone offset', () => {
 		const ms = 1700000000000; // 2023-11-14 22:13:20 UTC
-		const result = isoMsk(ms);
+		const result = isoLocal(ms);
 		
 		// Should be in format YYYY-MM-DDTHH:MM:SS±HH:MM
 		expect(result).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/);
@@ -23,7 +23,7 @@ describe('isoMsk timezone handling', () => {
 
 	it('should use system timezone offset, not hardcoded MSK', () => {
 		const ms = 1700000000000;
-		const result = isoMsk(ms);
+		const result = isoLocal(ms);
 		
 		const date = new Date(ms);
 		const offset = -date.getTimezoneOffset();
@@ -36,8 +36,8 @@ describe('isoMsk timezone handling', () => {
 	});
 
 	it('should handle null/undefined', () => {
-		expect(isoMsk(null)).toBe('');
-		expect(isoMsk(undefined)).toBe('');
-		expect(isoMsk(0)).toBe('');
+		expect(isoLocal(null)).toBe('');
+		expect(isoLocal(undefined)).toBe('');
+		expect(isoLocal(0)).toBe('');
 	});
 });

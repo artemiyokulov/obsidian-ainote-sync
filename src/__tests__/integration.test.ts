@@ -6,7 +6,7 @@ jest.mock('obsidian', () => ({
 }), { virtual: true });
 
 import { StateManager } from '../state';
-import { AinoteSettings, DEFAULT_SETTINGS } from '../types';
+import { DEFAULT_SETTINGS } from '../types';
 
 describe('Settings and State separation', () => {
 	it('should not overwrite sync state when saving settings', async () => {
@@ -32,7 +32,7 @@ describe('Settings and State separation', () => {
 		const stateManager = new StateManager();
 
 		// Load settings (should not include syncState)
-		const { syncState, ...settingsData } = storage;
+		const { syncState: _syncState, ...settingsData } = storage;
 		const settings = Object.assign({}, DEFAULT_SETTINGS, settingsData);
 		
 		// Load state separately

@@ -1,112 +1,229 @@
 # AINOTE Sync
 
-Плагин для Obsidian, который синхронизирует заметки из приложения AINOTE в ваше хранилище через локальный OpenModel API.
+An Obsidian plugin that synchronizes notes from the AINOTE desktop app into your vault via the local OpenModel API.
 
-## Возможности
+> [Русская версия / Russian version](README.ru.md)
 
-- **Автоматическая синхронизация** каждые N минут (по умолчанию 15)
-- **Односторонний импорт** из AINOTE в Obsidian (только чтение, безопасно для ваших заметок AINOTE)
-- **Инкрементальное обновление** — импортируются только новые и изменённые заметки
-- **Защита от конфликтов** — если вы изменили заметку в Obsidian, обновление из AINOTE запишется в отдельный файл
-- **Иерархия папок** — структура папок AINOTE воспроизводится в Obsidian
-- **Полное содержимое**:
-  - Саммари заметки (секция «Заметка»)
-  - Транскрипции аудиозаписей (секция «Транскрипция»)
-  - Распознанный рукописный текст (секция «Рукописный ввод»)
-- **Индикатор в статус-баре** с временем последней синхронизации
-- **Команда быстрого запуска** через палитру команд и кнопку на панели
+## Features
 
-## Установка
+- **Automatic synchronization** every N minutes (default: 15)
+- **One-way import** from AINOTE to Obsidian (read-only, safe for your AINOTE notes)
+- **Incremental updates** — only new and modified notes are imported
+- **Conflict protection** — if you've edited a note in Obsidian, updates from AINOTE are written to a separate sibling file
+- **Folder hierarchy** — AINOTE folder structure is reproduced in Obsidian
+- **Full content**:
+  - Note summary (the "Note" section)
+  - Audio transcriptions (the "Transcription" section)
+  - Handwritten text recognition (the "Handwriting" section)
+- **Status bar indicator** showing last sync time
+- **Quick sync command** via command palette and ribbon button
 
-### Вручную
+## Requirements
 
-1. Скачайте последний релиз с [страницы Releases](https://github.com/artemiyokulov/obsidian-ainote-sync/releases)
-2. Распакуйте `main.js`, `manifest.json` и `styles.css` в папку `<ваше-хранилище>/.obsidian/plugins/ainote-sync/`
-3. Перезапустите Obsidian или перезагрузите плагины
-4. Включите плагин в настройках → Community plugins
+- **Obsidian** 0.15.0 or newer
+- **AINOTE Desktop** running with OpenModel API enabled
+- **Desktop only** — this plugin does not work on mobile devices
 
-### Из исходников
+The plugin connects to AINOTE's local API (\`127.0.0.1:46588\` by default). It does **not** make any external network requests.
 
-```bash
+## Installation
+
+### Manual Installation
+
+1. Download the latest release from the [Releases page](https://github.com/artemiyokulov/obsidian-ainote-sync/releases)
+2. Extract \`main.js\`, \`manifest.json\`, and \`styles.css\` to \`<your-vault>/.obsidian/plugins/ainote-sync/\`
+3. Restart Obsidian or reload plugins
+4. Enable the plugin in Settings → Community plugins
+
+### BRAT (Beta Reviewers Auto-update Tool)
+
+1. Install [BRAT](https://github.com/TfTHacker/obsidian42-brat)
+2. Add this repository: \`artemiyokulov/obsidian-ainote-sync\`
+3. Enable the plugin in Settings → Community plugins
+
+### From Source
+
+\`\`\`bash
 git clone https://github.com/artemiyokulov/obsidian-ainote-sync.git
 cd obsidian-ainote-sync
 npm install
 npm run build
-# Скопируйте main.js, manifest.json, styles.css в папку плагинов
-```
+# Copy main.js, manifest.json, styles.css to your vault's plugins folder
+\`\`\`
 
-## Настройка
+## Configuration
 
-После установки откройте **Настройки → AINOTE Sync**:
+After installation, open **Settings → AINOTE Sync**:
 
-### Основные настройки
+### Basic Settings
 
-- **Целевая папка** — куда импортировать заметки (по умолчанию `Inbox/AINOTE`)
-- **Хост API** — IP-адрес локального API (обычно `127.0.0.1`)
-- **Порт API** — порт API (по умолчанию `46588`, автоопределяется из конфига AINOTE)
+- **Target folder** — where to import notes (default: \`Inbox/AINOTE\`)
+- **API host** — local API IP address (usually \`127.0.0.1\`)
+- **API port** — API port (default: \`46588\`, auto-detected from AINOTE config)
 
-### Автосинхронизация
+### Auto-sync
 
-- **Включить автосинхронизацию** — автоматически проверять новые заметки
-- **Интервал** — как часто проверять (минуты)
-- **Синхронизация при запуске** — запускать импорт при загрузке Obsidian
-- **Вызывать /open-model/sync** — запрашивать у AINOTE синхронизацию с облаком перед импортом
+- **Enable auto-sync** — automatically check for new notes
+- **Sync interval** — how often to check (minutes)
+- **Sync on startup** — run import when Obsidian loads
+- **Call /open-model/sync** — request AINOTE to sync with cloud before importing
 
-### Фильтры
+### Filters
 
-- **Включить папки** — импортировать только из указанных папок AINOTE (пусто = все)
-- **Исключить папки** — не импортировать из указанных папок
+- **Include folders** — import only from these AINOTE folders (empty = all)
+- **Exclude folders** — do not import from these AINOTE folders
 
-### Содержимое
+### Content
 
-- **Перезаписывать локальные правки** — если выключено, обновления AINOTE будут записаны в отдельный файл `(AINOTE update).md`
-- **Включать транскрипции** — импортировать расшифровку аудио
-- **Включать рукописный ввод** — импортировать распознанный текст с рукописных страниц
-- **Формат даты** — формат префикса даты в имени файла (по умолчанию `YYYYMMDD`)
+- **Overwrite local edits** — if disabled, AINOTE updates are written to a separate \`(AINOTE update).md\` file
+- **Include transcriptions** — import audio transcriptions
+- **Include handwriting** — import recognized handwritten text
+- **Date format** — date prefix format for filenames (default: \`YYYYMMDD\`)
 
-## Использование
+## Usage
 
-### Ручная синхронизация
+### Manual Sync
 
-1. Нажмите на иконку AINOTE на боковой панели
-2. Или откройте палитру команд (Ctrl/Cmd+P) и выберите **«Синхронизировать AINOTE сейчас»**
+1. Click the AINOTE icon in the left ribbon
+2. Or open the command palette (Ctrl/Cmd+P) and select **"Sync AINOTE now"**
 
-### Полная пересинхронизация
+### Full Resync
 
-Если что-то пошло не так, запустите **«Полная пересинхронизация AINOTE»** через палитру команд. Это очистит состояние и заново проверит все заметки.
+If something goes wrong, run **"Full AINOTE resync"** via the command palette. This clears the sync state and re-checks all notes. Notes previously marked as existing will be imported.
 
-### Статус-бар
+### Status Bar
 
-В правом нижнем углу отображается время последней синхронизации. Наведите курсор для подробностей.
+The bottom-right corner displays the last sync time. Hover for details.
 
-## Требования
+## How Sync Works
 
-- **Obsidian** 0.15.0 или новее
-- **AINOTE Desktop** запущен и авторизован
-- **Только десктоп** — плагин не работает на мобильных устройствах
+### State Management
 
-## Различия с Python-мостом
+The plugin maintains a sync state in \`data.json\` that tracks:
 
-Если вы ранее использовали облачный Python-мост (`ainote_to_obsidian.py`):
+- **Baseline timestamp** — when the last full resync was performed
+- **Existing notes** — AINOTE notes that existed before the baseline (not imported)
+- **Exported notes** — notes that have been imported, with metadata:
+  - Obsidian file path
+  - AINOTE note title
+  - AINOTE update timestamp
+  - File modification time and content hash
+  - Export timestamp (in local timezone)
+  - Previous note IDs (for tracking note ID changes)
+  - Sibling file paths (for conflict tracking)
 
-1. **Остановите старый мост** перед включением плагина, чтобы избежать конфликтов
-2. Плагин использует ту же логику синхронизации и совместим с уже импортированными заметками
-3. Файл состояния (`state.json`) хранится в `data.json` плагина, а не в отдельном файле
-4. Плагин **не вызывает** `/open-model/sync` по умолчанию (это опция в настройках)
+### Conflict Handling (Sibling Files)
 
-## Разработка
+When you edit an imported note in Obsidian, the plugin detects the change (by comparing file hash and modification time). If AINOTE has an update for that note:
 
-```bash
-npm install          # Установить зависимости
-npm run dev          # Режим разработки с автопересборкой
-npm run build        # Сборка для production
-npm test             # Запустить тесты
-```
+1. The original file is **not overwritten**
+2. A new sibling file is created: \`Original Title (AINOTE update).md\`
+3. The sync state records both files
+4. Future updates continue to the sibling file
 
-## Лицензия
+This protects your edits while keeping AINOTE updates accessible.
 
-MIT
+### Full Resync Semantics
 
-## Вопросы и баги
+Running "Full AINOTE resync":
 
-Создайте issue на [GitHub](https://github.com/artemiyokulov/obsidian-ainote-sync/issues).
+1. Clears the baseline timestamp
+2. Clears the "existing notes" set
+3. **Preserves** the exported notes mapping
+4. Re-scans all AINOTE notes
+5. Notes previously marked as existing will now be imported
+6. Notes already exported are updated if changed
+
+## Privacy & Security
+
+- **All data stays local** — the plugin only connects to \`127.0.0.1\` (your computer)
+- **No external network requests** — no data is sent to any third party
+- **Read-only access** — the plugin only reads from AINOTE, it never modifies your AINOTE notes
+- **No telemetry** — no usage data is collected
+
+## Troubleshooting
+
+### "AINOTE unavailable" error
+
+1. Make sure AINOTE Desktop is running
+2. Check that OpenModel API is enabled in AINOTE settings
+3. Verify the API port in plugin settings (use "Auto-detect port" button)
+4. Test connection with the "Check connection" button
+
+### Notes not syncing
+
+1. Check the status bar for error messages
+2. Try "Full AINOTE resync" from the command palette
+3. Check the Developer Console (Ctrl+Shift+I) for detailed error logs
+4. Verify folder filters in settings
+
+### Duplicate notes
+
+If you see duplicates after a resync, check:
+
+1. The sync state was properly preserved
+2. No manual file renames broke the path tracking
+3. Consider cleaning up and running a fresh full resync
+
+## Differences from Python Bridge
+
+If you previously used the cloud Python bridge (\`ainote_to_obsidian.py\`):
+
+1. **Stop the old bridge** before enabling the plugin to avoid conflicts
+2. The plugin uses the same sync logic and is compatible with already-imported notes
+3. The sync state file (\`state.json\`) is stored in the plugin's \`data.json\`, not separately
+4. The plugin does **not** call \`/open-model/sync\` by default (this is an option in settings)
+
+## Development
+
+\`\`\`bash
+npm install          # Install dependencies
+npm run dev          # Development mode with auto-rebuild
+npm run build        # Production build
+npm test             # Run tests
+\`\`\`
+
+### Project Structure
+
+- \`src/main.ts\` — plugin entry point
+- \`src/api.ts\` — AINOTE API client
+- \`src/sync.ts\` — sync orchestration
+- \`src/state.ts\` — state management
+- \`src/markdown.ts\` — markdown conversion
+- \`src/utils.ts\` — utility functions
+- \`src/settings.ts\` — settings UI
+- \`src/__tests__/\` — unit and integration tests
+
+## Contributing
+
+Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+## Code of Conduct
+
+This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md). Please be respectful and inclusive.
+
+## Security
+
+For security issues, please see [SECURITY.md](SECURITY.md).
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for version history.
+
+## License
+
+MIT License - see [LICENSE](LICENSE) for details.
+
+Copyright (c) 2026 Artemiy Okulov
+
+## Disclaimer
+
+This is an **unofficial** plugin and is **not affiliated** with AINOTE. Use at your own risk.
+
+## Questions & Issues
+
+Please open an issue on [GitHub](https://github.com/artemiyokulov/obsidian-ainote-sync/issues).
+
+---
+
+Made with ❤️ for the Obsidian and AINOTE communities.

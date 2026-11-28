@@ -94,6 +94,12 @@ export default class AinoteSyncPlugin extends Plugin {
 		const state = this.stateManager.getState();
 		if (state) {
 			data.syncState = state;
+		} else {
+			// Defense in depth: never drop existing syncState
+			const existing = await this.loadData();
+			if (existing && existing.syncState) {
+				data.syncState = existing.syncState;
+			}
 		}
 		await this.saveData(data);
 	}
@@ -181,8 +187,12 @@ export default class AinoteSyncPlugin extends Plugin {
 		try {
 			new Notice('Полная пересинхронизация AINOTE...');
 			
-			log('Clearing state for full resync');
-			this.stateManager.setState(null as any);
+			log('Preparing full resync (keeping exported mapping to avoid duplicates)');
+			const currentState = this.stateManager.getState();
+			const existingExported = currentState?.exported || {};
+			
+			// Initialize new state with baseline=0 but keep exported mapping
+			this.stateManager.initializeForFullResync(existingExported);
 			
 			const api = new AinoteApi(this.settings.apiHost, this.settings.apiPort);
 			
@@ -204,7 +214,6 @@ export default class AinoteSyncPlugin extends Plugin {
 				log
 			);
 
-			await engine.initialize();
 			const stats = await engine.run(false);
 			
 			await this.saveState();

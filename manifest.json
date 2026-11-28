@@ -1,0 +1,11 @@
+{
+	"id": "ainote-sync",
+	"name": "AINOTE Sync",
+	"version": "1.0.0",
+	"minAppVersion": "0.15.0",
+	"description": "Синхронизация заметок из AINOTE в Obsidian через локальный OpenModel API",
+	"author": "Artemiy Okulov",
+	"authorUrl": "https://github.com/artemiyokulov",
+	"fundingUrl": "",
+	"isDesktopOnly": true
+}

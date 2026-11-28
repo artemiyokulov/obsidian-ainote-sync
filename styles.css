@@ -1,0 +1,25 @@
+.ainote-sync-status {
+	margin-top: 1em;
+	padding: 1em;
+	background: var(--background-secondary);
+	border-radius: 4px;
+}
+
+.ainote-sync-status p {
+	margin: 0.5em 0;
+}
+
+.ainote-sync-status .mod-success {
+	color: var(--text-success);
+}
+
+.ainote-sync-status .mod-warning {
+	color: var(--text-error);
+}
+
+.modal-button-container {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 1em;
+}
